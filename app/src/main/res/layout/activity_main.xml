@@ -37,4 +37,33 @@
         android:text="Sonuç burada görünecek"
         android:textSize="16sp" />
 
+    <EditText
+        android:id="@+id/etAd"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="İlaç adı"
+        android:inputType="text" />
+
+    <EditText
+        android:id="@+id/etSkt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="SKT (AA/YYYY)"
+        android:inputType="text" />
+
+    <EditText
+        android:id="@+id/etParti"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Parti no"
+        android:inputType="text" />
+
+    <Button
+        android:id="@+id/btnKaydet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Kaydet" />
+
 </LinearLayout>
