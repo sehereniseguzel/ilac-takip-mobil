@@ -2,6 +2,7 @@ package com.example.ilactakip
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import org.json.JSONObject
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
@@ -30,6 +31,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etSunucu: EditText
     private lateinit var tvSonuc: TextView
 
+    private lateinit var etAd: EditText
+
+    private lateinit var etSkt: EditText
+
+    private lateinit var etParti: EditText
+
     private val fotoSec =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
             if (uri != null) gonder(uri)
@@ -51,6 +58,9 @@ class MainActivity : AppCompatActivity() {
 
         etSunucu = findViewById(R.id.etSunucu)
         tvSonuc = findViewById(R.id.tvSonuc)
+        etAd = findViewById(R.id.etAd)
+        etSkt = findViewById(R.id.etSkt)
+        etParti = findViewById(R.id.etParti)
         findViewById<Button>(R.id.btnSec).setOnClickListener {
             fotoSec.launch("image/*")
         }
@@ -74,7 +84,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 "Hata: ${e.message}"
             }
-            runOnUiThread { tvSonuc.text = sonuc }
+            runOnUiThread { sonucuIsle(sonuc) }
         }.start()
     }
 
@@ -92,5 +102,25 @@ class MainActivity : AppCompatActivity() {
         val cikis = ByteArrayOutputStream()
         bmp.compress(Bitmap.CompressFormat.JPEG, 90, cikis)
         return cikis.toByteArray()
+    }
+
+    private fun sonucuIsle(cevap: String) {
+        try {
+            val j = JSONObject(cevap)
+            if (j.optString("durum") == "okundu") {
+                val ad = if (j.isNull("ad")) "" else j.getString("ad")
+                etAd.setText(ad)
+                etSkt.setText(j.getString("skt"))
+                etParti.setText(j.getString("parti"))
+                tvSonuc.text = if (ad.isEmpty())
+                    "İlaç tabloda yok, adını yazın"
+                else
+                    "Karekod okundu, bilgileri kontrol edin"
+            } else {
+                tvSonuc.text = "Okunamadı: " + j.optString("neden", "bilinmeyen sebep")
+            }
+        } catch (e: Exception) {
+            tvSonuc.text = cevap
+        }
     }
 }
