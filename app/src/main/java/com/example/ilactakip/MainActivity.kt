@@ -30,12 +30,11 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var etSunucu: EditText
     private lateinit var tvSonuc: TextView
-
     private lateinit var etAd: EditText
-
     private lateinit var etSkt: EditText
-
     private lateinit var etParti: EditText
+    private var sonGtin: String? = null
+    private var adTabloda = false
 
     private val fotoSec =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -64,6 +63,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnSec).setOnClickListener {
             fotoSec.launch("image/*")
         }
+        findViewById<Button>(R.id.btnKaydet).setOnClickListener { kaydet() }
     }
 
     private fun gonder(uri: Uri) {
@@ -109,6 +109,8 @@ class MainActivity : AppCompatActivity() {
             val j = JSONObject(cevap)
             if (j.optString("durum") == "okundu") {
                 val ad = if (j.isNull("ad")) "" else j.getString("ad")
+                sonGtin = j.getString("gtin")
+                adTabloda = ad.isNotEmpty()
                 etAd.setText(ad)
                 etSkt.setText(j.getString("skt"))
                 etParti.setText(j.getString("parti"))
@@ -117,10 +119,49 @@ class MainActivity : AppCompatActivity() {
                 else
                     "Karekod okundu, bilgileri kontrol edin"
             } else {
+                sonGtin = null
                 tvSonuc.text = "Okunamadı: " + j.optString("neden", "bilinmeyen sebep")
             }
         } catch (e: Exception) {
             tvSonuc.text = cevap
         }
+    }
+    private fun kaydet() {
+        val gtin = sonGtin
+        val ad = etAd.text.toString().trim()
+        if (gtin == null) {
+            tvSonuc.text = "Önce bir karekod okutun"
+            return
+        }
+        if (ad.isEmpty()) {
+            tvSonuc.text = "İlaç adını yazın"
+            return
+        }
+        if (adTabloda) {
+            tvSonuc.text = "Bu ilacın adı zaten kayıtlı"
+            return
+        }
+        tvSonuc.text = "Gönderiliyor..."
+        val adres = etSunucu.text.toString().trim().trimEnd('/') + "/ilac-adi"
+        Thread {
+            val cevap = try {
+                val json = JSONObject().put("gtin", gtin).put("ad", ad).toString()
+                val istek = Request.Builder().url(adres)
+                    .post(json.toRequestBody("application/json".toMediaType()))
+                    .build()
+                val govde = istemci.newCall(istek).execute().use { it.body?.string() ?: "" }
+                when (JSONObject(govde).optString("durum")) {
+                    "kaydedildi" -> {
+                        adTabloda = true
+                        "İlaç adı öğrenildi, bir dahaki sefere otomatik gelecek"
+                    }
+                    "zaten_kayitli" -> "Bu ilacın adı zaten kayıtlı"
+                    else -> "Hata: " + govde
+                }
+            } catch (e: Exception) {
+                "Hata: ${e.message}"
+            }
+            runOnUiThread { tvSonuc.text = cevap }
+        }.start()
     }
 }
