@@ -1,5 +1,7 @@
 package com.example.ilactakip
 
+import androidx.core.content.FileProvider
+import java.io.File
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import org.json.JSONObject
@@ -41,6 +43,13 @@ class MainActivity : AppCompatActivity() {
             if (uri != null) gonder(uri)
         }
 
+    private var cekilenUri: Uri? = null
+
+    private val fotoCek =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { basarili ->
+            if (basarili) cekilenUri?.let { gonder(it) }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -62,6 +71,12 @@ class MainActivity : AppCompatActivity() {
         etParti = findViewById(R.id.etParti)
         findViewById<Button>(R.id.btnSec).setOnClickListener {
             fotoSec.launch("image/*")
+        }
+        findViewById<Button>(R.id.btnCek).setOnClickListener {
+            val dosya = File.createTempFile("karekod", ".jpg", cacheDir)
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", dosya)
+            cekilenUri = uri
+            fotoCek.launch(uri)
         }
         findViewById<Button>(R.id.btnKaydet).setOnClickListener { kaydet() }
     }
@@ -94,7 +109,7 @@ class MainActivity : AppCompatActivity() {
             BitmapFactory.decodeStream(it, null, sinir)
         }
         var ornek = 1
-        while (maxOf(sinir.outWidth, sinir.outHeight) / (ornek * 2) >= 1600) ornek *= 2
+        while (maxOf(sinir.outWidth, sinir.outHeight) / (ornek * 2) >= 3000) ornek *= 2
         val secenek = BitmapFactory.Options().apply { inSampleSize = ornek }
         val bmp = contentResolver.openInputStream(uri)!!.use {
             BitmapFactory.decodeStream(it, null, secenek)

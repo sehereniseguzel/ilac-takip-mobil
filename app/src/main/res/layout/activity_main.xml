@@ -29,6 +29,12 @@
         android:layout_marginTop="16dp"
         android:text="Karekod fotoğrafı seç" />
 
+    <Button
+        android:id="@+id/btnCek"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Kamerayla çek" />
+
     <TextView
         android:id="@+id/tvSonuc"
         android:layout_width="match_parent"
