@@ -2,6 +2,7 @@ package com.example.ilactakip
 
 import androidx.core.content.FileProvider
 import java.io.File
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import org.json.JSONObject
@@ -80,7 +81,9 @@ class MainActivity : AppCompatActivity() {
             fotoCek.launch(uri)
         }
         findViewById<Button>(R.id.btnKaydet).setOnClickListener { kaydet() }
-        findViewById<Button>(R.id.btnListe).setOnClickListener { finish() }
+        findViewById<Button>(R.id.btnListe).setOnClickListener {
+            startActivity(Intent(this, ListeActivity::class.java))
+        }
     }
 
     private fun gonder(uri: Uri) {
