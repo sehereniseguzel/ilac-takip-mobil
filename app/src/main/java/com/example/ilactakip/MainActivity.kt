@@ -37,6 +37,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etParti: EditText
     private var sonGtin: String? = null
     private var adTabloda = false
+    private val db by lazy { IlacDb(this) }
 
     private val fotoSec =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -144,6 +145,8 @@ class MainActivity : AppCompatActivity() {
     private fun kaydet() {
         val gtin = sonGtin
         val ad = etAd.text.toString().trim()
+        val skt = etSkt.text.toString().trim()
+        val parti = etParti.text.toString().trim()
         if (gtin == null) {
             tvSonuc.text = "Önce bir karekod okutun"
             return
@@ -152,11 +155,19 @@ class MainActivity : AppCompatActivity() {
             tvSonuc.text = "İlaç adını yazın"
             return
         }
+
+        val yeni = db.ekle(gtin, ad, skt, parti)
+        val telefonMesaji = if (yeni)
+            "Telefona kaydedildi (toplam ${db.hepsi().size} ilaç)"
+        else
+            "Bu ilaç (aynı parti) zaten telefonda kayıtlı"
+
         if (adTabloda) {
-            tvSonuc.text = "Bu ilacın adı zaten kayıtlı"
+            tvSonuc.text = telefonMesaji
             return
         }
-        tvSonuc.text = "Gönderiliyor..."
+
+        tvSonuc.text = telefonMesaji + "\nİlaç adı sunucuya gönderiliyor..."
         val adres = etSunucu.text.toString().trim().trimEnd('/') + "/ilac-adi"
         Thread {
             val cevap = try {
@@ -170,13 +181,13 @@ class MainActivity : AppCompatActivity() {
                         adTabloda = true
                         "İlaç adı öğrenildi, bir dahaki sefere otomatik gelecek"
                     }
-                    "zaten_kayitli" -> "Bu ilacın adı zaten kayıtlı"
+                    "zaten_kayitli" -> "İlaç adı sunucuda zaten kayıtlı"
                     else -> "Hata: " + govde
                 }
             } catch (e: Exception) {
-                "Hata: ${e.message}"
+                "Sunucuya gönderilemedi: ${e.message}"
             }
-            runOnUiThread { tvSonuc.text = cevap }
+            runOnUiThread { tvSonuc.text = telefonMesaji + "\n" + cevap }
         }.start()
     }
 }
