@@ -73,6 +73,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         etSunucu = findViewById(R.id.etSunucu)
+        getSharedPreferences("ayarlar", MODE_PRIVATE)
+            .getString("sunucu", null)?.let { etSunucu.setText(it) }
         tvSonuc = findViewById(R.id.tvSonuc)
         etAd = findViewById(R.id.etAd)
         etSkt = findViewById(R.id.etSkt)
@@ -107,6 +109,13 @@ class MainActivity : AppCompatActivity() {
             i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             startActivity(i)
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        getSharedPreferences("ayarlar", MODE_PRIVATE).edit()
+            .putString("sunucu", etSunucu.text.toString().trim())
+            .apply()
     }
 
     private fun gonder(uri: Uri) {
