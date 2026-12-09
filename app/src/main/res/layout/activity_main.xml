@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="İlaç Takip"
+        android:text="Yeni İlaç Ekle"
         android:textSize="24sp"
         android:textStyle="bold" />
 
@@ -40,6 +40,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="İlaçlarım" />
+
+    <Button
+        android:id="@+id/btnAnaSayfa"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ana sayfa" />
 
     <TextView
         android:id="@+id/tvSonuc"

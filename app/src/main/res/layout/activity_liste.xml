@@ -20,6 +20,12 @@
         android:layout_marginTop="16dp"
         android:text="Yeni ilaç ekle" />
 
+    <Button
+        android:id="@+id/btnAnaSayfa"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ana sayfa" />
+
     <ListView
         android:id="@+id/lvIlaclar"
         android:layout_width="match_parent"

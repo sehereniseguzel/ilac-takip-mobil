@@ -84,6 +84,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnListe).setOnClickListener {
             startActivity(Intent(this, ListeActivity::class.java))
         }
+        findViewById<Button>(R.id.btnAnaSayfa).setOnClickListener {
+            val i = Intent(this, OzetActivity::class.java)
+            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            startActivity(i)
+        }
     }
 
     private fun gonder(uri: Uri) {
