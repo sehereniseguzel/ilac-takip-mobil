@@ -91,12 +91,12 @@ class OzetActivity : AppCompatActivity() {
     }
 
     private fun testBildirimi() {
-        Bildirim.goster(
-            this, 1, "SKT uyarısı (deneme)",
-            "Örnek ilaç: SKT'sine 30 gün kaldı"
-        )
+        if (!SktKontrol.kontrolEt(this)) {
+            Toast.makeText(
+                this, "SKT'sine 30 gün ya da daha az kalan ilaç yok", Toast.LENGTH_LONG
+            ).show()
+        }
     }
-
     private fun kalanAy(skt: String): Int? {
         val p = skt.split("/")
         val ay = p.getOrNull(0)?.toIntOrNull() ?: return null
