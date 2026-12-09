@@ -80,6 +80,7 @@ class MainActivity : AppCompatActivity() {
             fotoCek.launch(uri)
         }
         findViewById<Button>(R.id.btnKaydet).setOnClickListener { kaydet() }
+        findViewById<Button>(R.id.btnListe).setOnClickListener { finish() }
     }
 
     private fun gonder(uri: Uri) {

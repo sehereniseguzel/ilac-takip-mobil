@@ -35,6 +35,12 @@
         android:layout_height="wrap_content"
         android:text="Kamerayla çek" />
 
+    <Button
+        android:id="@+id/btnListe"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="İlaçlarım" />
+
     <TextView
         android:id="@+id/tvSonuc"
         android:layout_width="match_parent"
