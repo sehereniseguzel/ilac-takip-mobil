@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
     private var sonGtin: String? = null
     private var adTabloda = false
     private var basarisiz = 0
+    private var yaziModu = false
     private lateinit var btnTekrar: Button
     private lateinit var btnYazi: Button
     private val db by lazy { IlacDb(this) }
@@ -95,7 +96,11 @@ class MainActivity : AppCompatActivity() {
             findViewById<Button>(R.id.btnCek).performClick()
         }
         btnYazi.setOnClickListener {
-            Toast.makeText(this, "Bir sonraki adımda eklenecek", Toast.LENGTH_SHORT).show()
+            yaziModu = true
+            val dosya = File.createTempFile("karekod", ".jpg", cacheDir)
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", dosya)
+            cekilenUri = uri
+            fotoCek.launch(uri)
         }
         findViewById<Button>(R.id.btnAnaSayfa).setOnClickListener {
             val i = Intent(this, OzetActivity::class.java)
@@ -106,7 +111,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun gonder(uri: Uri) {
         tvSonuc.text = "Gönderiliyor..."
-        val adres = etSunucu.text.toString().trim().trimEnd('/') + "/karekod"
+        val yazi = yaziModu
+        yaziModu = false
+        val adres = etSunucu.text.toString().trim().trimEnd('/') +
+                (if (yazi) "/skt" else "/karekod")
         Thread {
             val sonuc = try {
                 val bytes = kucultVeSikistir(uri)
@@ -122,7 +130,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 "Hata: ${e.message}"
             }
-            runOnUiThread { sonucuIsle(sonuc) }
+            runOnUiThread { if (yazi) tvSonuc.text = sonuc else sonucuIsle(sonuc) }
         }.start()
     }
 
