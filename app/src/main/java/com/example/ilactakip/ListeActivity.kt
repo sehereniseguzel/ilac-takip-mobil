@@ -2,14 +2,16 @@ package com.example.ilactakip
 
 import android.content.Intent
 import android.graphics.Color
+import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
-import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ListView
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,6 +20,9 @@ class ListeActivity : AppCompatActivity() {
 
     private val db by lazy { IlacDb(this) }
     private lateinit var lvIlaclar: ListView
+    private lateinit var btnSil: Button
+    private var liste: List<Ilac> = emptyList()
+    private val secili = mutableSetOf<Long>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,9 +39,32 @@ class ListeActivity : AppCompatActivity() {
         }
 
         lvIlaclar = findViewById(R.id.lvIlaclar)
+        btnSil = findViewById(R.id.btnSil)
         findViewById<Button>(R.id.btnYeni).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
         }
+
+        lvIlaclar.setOnItemLongClickListener { _, _, position, _ ->
+            sec(liste[position].id)
+            true
+        }
+        lvIlaclar.setOnItemClickListener { _, _, position, _ ->
+            // seçim modundaysak seçimi değiştir; detay sayfası sonraki adımda eklenecek
+            if (secili.isNotEmpty()) sec(liste[position].id)
+        }
+        btnSil.setOnClickListener { silOnay() }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (secili.isNotEmpty()) {
+                    secili.clear()
+                    guncelle()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
     }
 
     override fun onResume() {
@@ -44,20 +72,58 @@ class ListeActivity : AppCompatActivity() {
         yenile()
     }
 
+    private fun sec(id: Long) {
+        if (!secili.add(id)) secili.remove(id)
+        guncelle()
+    }
+
+    private fun guncelle() {
+        btnSil.visibility = if (secili.isEmpty()) View.GONE else View.VISIBLE
+        btnSil.text = "Seçilenleri sil (${secili.size})"
+        (lvIlaclar.adapter as? ArrayAdapter<*>)?.notifyDataSetChanged()
+    }
+
+    private fun silOnay() {
+        val n = secili.size
+        AlertDialog.Builder(this)
+            .setTitle("Silinsin mi?")
+            .setMessage("$n ilaç silinecek. Bu işlem geri alınamaz.")
+            .setPositiveButton("Evet, sil") { _, _ ->
+                secili.forEach { db.sil(it) }
+                secili.clear()
+                yenile()
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
     private fun yenile() {
-        val sirali = db.hepsi().sortedBy { sktAnahtar(it.skt) }
+        liste = db.hepsi().sortedBy { sktAnahtar(it.skt) }
         lvIlaclar.adapter = object : ArrayAdapter<Ilac>(
-            this, android.R.layout.simple_list_item_1, sirali
+            this, android.R.layout.simple_list_item_1, liste
         ) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val v = super.getView(position, convertView, parent) as TextView
                 val ilac = getItem(position)!!
-                v.text = "${ilac.ad}\nSKT: ${ilac.skt}   Parti: ${ilac.parti}"
-                v.setBackgroundColor(durumRengi(ilac.skt))
+                val isaretli = ilac.id in secili
+                v.text = (if (isaretli) "✓ " else "") +
+                        "${ilac.ad}\nSKT: ${ilac.skt}   Parti: ${ilac.parti}"
+                v.setBackgroundColor(
+                    if (isaretli) Color.parseColor("#90CAF9") else durumRengi(ilac.skt)
+                )
                 v.setTextColor(Color.BLACK)
                 return v
             }
         }
+        guncelle()
+    }
+
+    private fun sktAnahtar(skt: String): Int {
+        val p = skt.split("/")
+        if (p.size != 2) return Int.MAX_VALUE
+        val ay = p[0].toIntOrNull() ?: 99
+        val yil = p[1].toIntOrNull() ?: 9999
+        return yil * 100 + ay
     }
 
     private fun durumRengi(skt: String): Int {
@@ -73,13 +139,5 @@ class ListeActivity : AppCompatActivity() {
             kalan < 6 -> Color.parseColor("#FFF59D")
             else -> Color.parseColor("#C8E6C9")
         }
-    }
-
-    private fun sktAnahtar(skt: String): Int {
-        val p = skt.split("/")
-        if (p.size != 2) return Int.MAX_VALUE
-        val ay = p[0].toIntOrNull() ?: 99
-        val yil = p[1].toIntOrNull() ?: 9999
-        return yil * 100 + ay
     }
 }
