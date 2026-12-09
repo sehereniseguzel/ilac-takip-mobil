@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 "Hata: ${e.message}"
             }
-            runOnUiThread { if (yazi) tvSonuc.text = sonuc else sonucuIsle(sonuc) }
+            runOnUiThread { if (yazi) yaziSonucuIsle(sonuc) else sonucuIsle(sonuc) }
         }.start()
     }
 
@@ -176,6 +176,26 @@ class MainActivity : AppCompatActivity() {
         yedekDugmeleriniGuncelle()
     }
 
+    private fun yaziSonucuIsle(cevap: String) {
+        sonGtin = "YAZI-" + System.currentTimeMillis()
+        adTabloda = true
+        etAd.setText("")
+        etParti.setText("")
+        try {
+            val j = JSONObject(cevap)
+            if (j.optString("durum") == "okundu") {
+                val skt = j.getString("skt")
+                etSkt.setText(skt)
+                tvSonuc.text = "SKT yazıdan okundu: $skt. İlaç adını ve parti no'yu yazın, tarihi kontrol edin"
+            } else {
+                etSkt.setText("")
+                tvSonuc.text = "SKT yazıdan okunamadı. Bilgileri elle yazıp kaydedebilirsiniz"
+            }
+        } catch (e: Exception) {
+            tvSonuc.text = cevap
+        }
+    }
+
     private fun yedekDugmeleriniGuncelle() {
         btnTekrar.visibility = if (basarisiz == 1) View.VISIBLE else View.GONE
         btnYazi.visibility = if (basarisiz >= 1) View.VISIBLE else View.GONE
@@ -191,6 +211,11 @@ class MainActivity : AppCompatActivity() {
         }
         if (ad.isEmpty()) {
             tvSonuc.text = "İlaç adını yazın"
+            return
+        }
+
+        if (!Regex("^(0[1-9]|1[0-2])/20\\d{2}$").matches(skt)) {
+            tvSonuc.text = "SKT şu biçimde olmalı: 07/2028"
             return
         }
 
