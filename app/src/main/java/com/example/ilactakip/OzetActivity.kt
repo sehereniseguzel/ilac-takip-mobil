@@ -2,6 +2,9 @@ package com.example.ilactakip
 
 import android.content.Intent
 import android.os.Bundle
+import android.Manifest
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +21,11 @@ class OzetActivity : AppCompatActivity() {
     private lateinit var tvSari: TextView
     private lateinit var tvYesil: TextView
     private lateinit var tvYakin: TextView
+    private val izinIste =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
+            if (verildi) testBildirimi()
+            else Toast.makeText(this, "Bildirim izni verilmedi", Toast.LENGTH_LONG).show()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +52,10 @@ class OzetActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnEkle).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnTest).setOnClickListener {
+            if (Bildirim.izinVar(this)) testBildirimi()
+            else izinIste.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
@@ -76,6 +88,13 @@ class OzetActivity : AppCompatActivity() {
             .minByOrNull { kalanAy(it.skt)!! }
         tvYakin.text = if (enYakin == null) "Henüz ilaç yok"
         else "En yakın SKT: ${enYakin.ad} (${enYakin.skt})"
+    }
+
+    private fun testBildirimi() {
+        Bildirim.goster(
+            this, 1, "SKT uyarısı (deneme)",
+            "Örnek ilaç: SKT'sine 30 gün kaldı"
+        )
     }
 
     private fun kalanAy(skt: String): Int? {

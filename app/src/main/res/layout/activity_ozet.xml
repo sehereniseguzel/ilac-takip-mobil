@@ -70,4 +70,10 @@
         android:layout_height="wrap_content"
         android:text="Yeni ilaç ekle" />
 
+    <Button
+        android:id="@+id/btnTest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Test bildirimi gönder" />
+
 </LinearLayout>
