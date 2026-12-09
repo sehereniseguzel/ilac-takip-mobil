@@ -4,6 +4,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.Manifest
 import android.widget.Toast
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Button
 import android.widget.TextView
@@ -57,6 +61,10 @@ class OzetActivity : AppCompatActivity() {
             if (Bildirim.izinVar(this)) testBildirimi()
             else izinIste.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        val istek = PeriodicWorkRequestBuilder<SktIsi>(1, TimeUnit.DAYS).build()
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "skt_kontrol", ExistingPeriodicWorkPolicy.KEEP, istek
+        )
     }
 
     override fun onResume() {
