@@ -2,6 +2,7 @@ package com.example.ilactakip
 
 import androidx.core.content.FileProvider
 import java.io.File
+import android.view.View
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -9,6 +10,7 @@ import org.json.JSONObject
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
+import android.widget.Toast
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -38,6 +40,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etParti: EditText
     private var sonGtin: String? = null
     private var adTabloda = false
+    private var basarisiz = 0
+    private lateinit var btnTekrar: Button
+    private lateinit var btnYazi: Button
     private val db by lazy { IlacDb(this) }
 
     private val fotoSec =
@@ -83,6 +88,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnKaydet).setOnClickListener { kaydet() }
         findViewById<Button>(R.id.btnListe).setOnClickListener {
             startActivity(Intent(this, ListeActivity::class.java))
+        }
+        btnTekrar = findViewById(R.id.btnTekrar)
+        btnYazi = findViewById(R.id.btnYazi)
+        btnTekrar.setOnClickListener {
+            findViewById<Button>(R.id.btnCek).performClick()
+        }
+        btnYazi.setOnClickListener {
+            Toast.makeText(this, "Bir sonraki adımda eklenecek", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btnAnaSayfa).setOnClickListener {
             val i = Intent(this, OzetActivity::class.java)
@@ -134,22 +147,30 @@ class MainActivity : AppCompatActivity() {
             val j = JSONObject(cevap)
             if (j.optString("durum") == "okundu") {
                 val ad = if (j.isNull("ad")) "" else j.getString("ad")
-                sonGtin = j.getString("gtin")
-                adTabloda = ad.isNotEmpty()
                 etAd.setText(ad)
                 etSkt.setText(j.getString("skt"))
                 etParti.setText(j.getString("parti"))
+                sonGtin = j.getString("gtin")
+                adTabloda = ad.isNotEmpty()
+                basarisiz = 0
                 tvSonuc.text = if (ad.isEmpty())
                     "İlaç tabloda yok, adını yazın"
                 else
                     "Karekod okundu, bilgileri kontrol edin"
             } else {
                 sonGtin = null
+                basarisiz++
                 tvSonuc.text = "Okunamadı: " + j.optString("neden", "bilinmeyen sebep")
             }
         } catch (e: Exception) {
             tvSonuc.text = cevap
         }
+        yedekDugmeleriniGuncelle()
+    }
+
+    private fun yedekDugmeleriniGuncelle() {
+        btnTekrar.visibility = if (basarisiz == 1) View.VISIBLE else View.GONE
+        btnYazi.visibility = if (basarisiz >= 1) View.VISIBLE else View.GONE
     }
     private fun kaydet() {
         val gtin = sonGtin

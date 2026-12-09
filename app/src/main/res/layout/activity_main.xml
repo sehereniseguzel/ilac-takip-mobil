@@ -55,6 +55,20 @@
         android:text="Sonuç burada görünecek"
         android:textSize="16sp" />
 
+    <Button
+        android:id="@+id/btnTekrar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Karekodu tekrar çek"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btnYazi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SKT yazısını çek"
+        android:visibility="gone" />
+
     <EditText
         android:id="@+id/etAd"
         android:layout_width="match_parent"
