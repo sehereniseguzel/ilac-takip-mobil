@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/detayKok"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="İlaç Detayı"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDurum"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:padding="12dp"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/etAd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:hint="İlaç adı"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/etSkt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="SKT (AA/YYYY)"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/etParti"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Parti no"
+            android:inputType="text" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="İsteğe bağlı bilgiler"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etKimIcin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Kim için"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/etGundeKac"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Günde kaç kez"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/etAdet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Kutu adedi"
+            android:inputType="number" />
+
+        <EditText
+            android:id="@+id/etNot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Not"
+            android:inputType="textMultiLine" />
+
+        <Button
+            android:id="@+id/btnKaydet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Kaydet" />
+
+        <Button
+            android:id="@+id/btnBilgi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="İlaç bilgisi (internette ara)" />
+
+        <Button
+            android:id="@+id/btnSil"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sil" />
+
+    </LinearLayout>
+</ScrollView>

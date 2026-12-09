@@ -49,8 +49,13 @@ class ListeActivity : AppCompatActivity() {
             true
         }
         lvIlaclar.setOnItemClickListener { _, _, position, _ ->
-            // seçim modundaysak seçimi değiştir; detay sayfası sonraki adımda eklenecek
-            if (secili.isNotEmpty()) sec(liste[position].id)
+            if (secili.isNotEmpty()) {
+                sec(liste[position].id)
+            } else {
+                val i = Intent(this, DetayActivity::class.java)
+                i.putExtra("id", liste[position].id)
+                startActivity(i)
+            }
         }
         btnSil.setOnClickListener { silOnay() }
 
