@@ -41,7 +41,16 @@ class ListeActivity : AppCompatActivity() {
     }
 
     private fun yenile() {
-        val satirlar = db.hepsi().map { "${it.ad}\nSKT: ${it.skt}   Parti: ${it.parti}" }
+        val sirali = db.hepsi().sortedBy { sktAnahtar(it.skt) }
+        val satirlar = sirali.map { "${it.ad}\nSKT: ${it.skt}   Parti: ${it.parti}" }
         lvIlaclar.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, satirlar)
+    }
+
+    private fun sktAnahtar(skt: String): Int {
+        val p = skt.split("/")
+        if (p.size != 2) return Int.MAX_VALUE
+        val ay = p[0].toIntOrNull() ?: 99
+        val yil = p[1].toIntOrNull() ?: 9999
+        return yil * 100 + ay
     }
 }
