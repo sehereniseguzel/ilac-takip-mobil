@@ -4,6 +4,7 @@ import android.content.Intent
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.EditText
+import android.widget.Toast
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -70,6 +71,8 @@ class ListeActivity : AppCompatActivity() {
         }
         btnSil.setOnClickListener { silOnay() }
 
+        findViewById<Button>(R.id.btnPaylas).setOnClickListener { paylas() }
+
         findViewById<EditText>(R.id.etAra).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -110,6 +113,21 @@ class ListeActivity : AppCompatActivity() {
         btnSil.visibility = if (secili.isEmpty()) View.GONE else View.VISIBLE
         btnSil.text = "Seçilenleri sil (${secili.size})"
         (lvIlaclar.adapter as? ArrayAdapter<*>)?.notifyDataSetChanged()
+    }
+
+    private fun paylas() {
+        val hepsi = db.hepsi().sortedBy { sktAnahtar(it.skt) }
+        if (hepsi.isEmpty()) {
+            Toast.makeText(this, "Paylaşılacak ilaç yok", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val metin = "İlaç listem (SKT sırasıyla):\n\n" + hepsi.joinToString("\n") {
+            "${it.ad} - SKT: ${it.skt} - Parti: ${it.parti}"
+        }
+        val i = Intent(Intent.ACTION_SEND)
+        i.type = "text/plain"
+        i.putExtra(Intent.EXTRA_TEXT, metin)
+        startActivity(Intent.createChooser(i, "Listeyi paylaş"))
     }
 
     private fun silOnay() {

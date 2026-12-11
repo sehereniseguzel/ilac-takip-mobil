@@ -26,6 +26,12 @@
         android:layout_height="wrap_content"
         android:text="Ana sayfa" />
 
+    <Button
+        android:id="@+id/btnPaylas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Listeyi paylaş" />
+
     <EditText
         android:id="@+id/etAra"
         android:layout_width="match_parent"
