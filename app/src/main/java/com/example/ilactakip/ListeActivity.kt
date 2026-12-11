@@ -1,6 +1,9 @@
 package com.example.ilactakip
 
 import android.content.Intent
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.EditText
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -23,6 +26,8 @@ class ListeActivity : AppCompatActivity() {
     private lateinit var btnSil: Button
     private var liste: List<Ilac> = emptyList()
     private val secili = mutableSetOf<Long>()
+    private var aramaMetni = ""
+    private var renkFiltresi = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,6 +69,19 @@ class ListeActivity : AppCompatActivity() {
             }
         }
         btnSil.setOnClickListener { silOnay() }
+
+        findViewById<EditText>(R.id.etAra).addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                aramaMetni = s?.toString()?.trim() ?: ""
+                yenile()
+            }
+        })
+        findViewById<Button>(R.id.btnFHepsi).setOnClickListener { renkFiltresi = 0; yenile() }
+        findViewById<Button>(R.id.btnFKirmizi).setOnClickListener { renkFiltresi = 1; yenile() }
+        findViewById<Button>(R.id.btnFSari).setOnClickListener { renkFiltresi = 2; yenile() }
+        findViewById<Button>(R.id.btnFYesil).setOnClickListener { renkFiltresi = 3; yenile() }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -109,7 +127,13 @@ class ListeActivity : AppCompatActivity() {
     }
 
     private fun yenile() {
-        liste = db.hepsi().sortedBy { sktAnahtar(it.skt) }
+        val tr = java.util.Locale.forLanguageTag("tr")
+        val sorgu = aramaMetni.lowercase(tr)
+        liste = db.hepsi()
+            .filter { sorgu.isEmpty() || it.ad.lowercase(tr).contains(sorgu) }
+            .filter { renkFiltresi == 0 || renkKodu(it.skt) == renkFiltresi }
+            .sortedBy { sktAnahtar(it.skt) }
+        secili.retainAll(liste.map { it.id }.toSet())
         lvIlaclar.adapter = object : ArrayAdapter<Ilac>(
             this, android.R.layout.simple_list_item_1, liste
         ) {
@@ -127,6 +151,20 @@ class ListeActivity : AppCompatActivity() {
             }
         }
         guncelle()
+    }
+
+    private fun renkKodu(skt: String): Int {
+        val p = skt.split("/")
+        val ay = p.getOrNull(0)?.toIntOrNull() ?: return 0
+        val yil = p.getOrNull(1)?.toIntOrNull() ?: return 0
+        val bugun = java.util.Calendar.getInstance()
+        val simdi = bugun.get(java.util.Calendar.YEAR) * 12 + bugun.get(java.util.Calendar.MONTH)
+        val kalan = (yil * 12 + (ay - 1)) - simdi
+        return when {
+            kalan < 3 -> 1
+            kalan < 6 -> 2
+            else -> 3
+        }
     }
 
     private fun sktAnahtar(skt: String): Int {
