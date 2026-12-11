@@ -26,6 +26,67 @@
         android:layout_height="wrap_content"
         android:text="Ana sayfa" />
 
+    <EditText
+        android:id="@+id/etAra"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="İlaç ara"
+        android:inputType="text" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnFHepsi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:text="Hepsi"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnFKirmizi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="4dp"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:text="Kırmızı"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnFSari"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="4dp"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:text="Sarı"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnFYesil"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="4dp"
+            android:layout_weight="1"
+            android:minWidth="0dp"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:text="Yeşil"
+            android:textSize="12sp" />
+    </LinearLayout>
+
     <ListView
         android:id="@+id/lvIlaclar"
         android:layout_width="match_parent"
