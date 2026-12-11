@@ -2,6 +2,8 @@ package com.example.ilactakip
 
 import androidx.core.content.FileProvider
 import java.io.File
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.view.View
 import android.content.Intent
 import android.graphics.Bitmap
@@ -109,6 +111,14 @@ class MainActivity : AppCompatActivity() {
             i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             startActivity(i)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val adlar = db.hepsi().map { it.ad }.distinct().sorted()
+        (etAd as AutoCompleteTextView).setAdapter(
+            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, adlar)
+        )
     }
 
     override fun onPause() {

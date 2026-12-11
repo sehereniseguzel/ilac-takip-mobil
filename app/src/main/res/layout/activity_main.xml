@@ -69,11 +69,12 @@
         android:text="SKT yazısını çek"
         android:visibility="gone" />
 
-    <EditText
+    <AutoCompleteTextView
         android:id="@+id/etAd"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
+        android:completionThreshold="1"
         android:hint="İlaç adı"
         android:inputType="text" />
 
