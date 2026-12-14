@@ -115,18 +115,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        getSharedPreferences("ayarlar", MODE_PRIVATE).getString("sunucu", null)
+            ?.let { etSunucu.setText(it) }
         val adlar = db.hepsi().map { it.ad }.distinct().sorted()
         (etAd as AutoCompleteTextView).setAdapter(
             ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, adlar)
         )
     }
 
-    override fun onPause() {
-        super.onPause()
-        getSharedPreferences("ayarlar", MODE_PRIVATE).edit()
-            .putString("sunucu", etSunucu.text.toString().trim())
-            .apply()
-    }
 
     private fun gonder(uri: Uri) {
         tvSonuc.text = "Gönderiliyor..."
