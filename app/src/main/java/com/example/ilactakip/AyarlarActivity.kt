@@ -5,6 +5,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import android.Manifest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -17,6 +19,11 @@ class AyarlarActivity : BaseActivity() {
 
     private lateinit var etSunucu: EditText
     private lateinit var tvTest: TextView
+    private val izinIste =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
+            if (verildi) testBildirimi()
+            else Toast.makeText(this, "Bildirim izni verilmedi", Toast.LENGTH_LONG).show()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +57,18 @@ class AyarlarActivity : BaseActivity() {
             Toast.makeText(this, "Kaydedildi", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btnTest).setOnClickListener { baglantiTest() }
+        findViewById<Button>(R.id.btnBildirim).setOnClickListener {
+            if (Bildirim.izinVar(this)) testBildirimi()
+            else izinIste.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun testBildirimi() {
+        if (!SktKontrol.kontrolEt(this)) {
+            Toast.makeText(
+                this, "SKT'sine 30 gün ya da daha az kalan ilaç yok", Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun adresAl() = etSunucu.text.toString().trim().trimEnd('/')

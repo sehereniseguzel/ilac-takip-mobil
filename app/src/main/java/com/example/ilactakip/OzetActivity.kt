@@ -25,11 +25,7 @@ class OzetActivity : BaseActivity() {
     private lateinit var tvSari: TextView
     private lateinit var tvYesil: TextView
     private lateinit var tvYakin: TextView
-    private val izinIste =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
-            if (verildi) testBildirimi()
-            else Toast.makeText(this, "Bildirim izni verilmedi", Toast.LENGTH_LONG).show()
-        }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,13 +53,6 @@ class OzetActivity : BaseActivity() {
         }
         findViewById<Button>(R.id.btnEkle).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
-        }
-        findViewById<Button>(R.id.btnAyarlar).setOnClickListener {
-            startActivity(Intent(this, AyarlarActivity::class.java))
-        }
-        findViewById<Button>(R.id.btnTest).setOnClickListener {
-            if (Bildirim.izinVar(this)) testBildirimi()
-            else izinIste.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         val istek = PeriodicWorkRequestBuilder<SktIsi>(1, TimeUnit.DAYS).build()
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
@@ -102,13 +91,6 @@ class OzetActivity : BaseActivity() {
         else "En yakın SKT: ${enYakin.ad} (${enYakin.skt})"
     }
 
-    private fun testBildirimi() {
-        if (!SktKontrol.kontrolEt(this)) {
-            Toast.makeText(
-                this, "SKT'sine 30 gün ya da daha az kalan ilaç yok", Toast.LENGTH_LONG
-            ).show()
-        }
-    }
     private fun kalanAy(skt: String): Int? {
         val p = skt.split("/")
         val ay = p.getOrNull(0)?.toIntOrNull() ?: return null

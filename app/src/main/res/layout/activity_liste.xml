@@ -22,12 +22,6 @@
         android:text="Yeni ilaç ekle" />
 
     <Button
-        android:id="@+id/btnAnaSayfa"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Ana sayfa" />
-
-    <Button
         android:id="@+id/btnPaylas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

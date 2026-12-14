@@ -46,6 +46,7 @@ class MainActivity : BaseActivity() {
     private var yaziModu = false
     private lateinit var btnTekrar: Button
     private lateinit var btnYazi: Button
+    private lateinit var btnAyarAc: Button
     private val db by lazy { IlacDb(this) }
 
     private val fotoSec =
@@ -92,11 +93,12 @@ class MainActivity : BaseActivity() {
             fotoCek.launch(uri)
         }
         findViewById<Button>(R.id.btnKaydet).setOnClickListener { kaydet() }
-        findViewById<Button>(R.id.btnListe).setOnClickListener {
-            startActivity(Intent(this, ListeActivity::class.java))
-        }
         btnTekrar = findViewById(R.id.btnTekrar)
         btnYazi = findViewById(R.id.btnYazi)
+        btnAyarAc = findViewById(R.id.btnAyarAc)
+        btnAyarAc.setOnClickListener {
+            startActivity(Intent(this, AyarlarActivity::class.java))
+        }
         btnTekrar.setOnClickListener {
             findViewById<Button>(R.id.btnCek).performClick()
         }
@@ -106,11 +108,6 @@ class MainActivity : BaseActivity() {
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", dosya)
             cekilenUri = uri
             fotoCek.launch(uri)
-        }
-        findViewById<Button>(R.id.btnAnaSayfa).setOnClickListener {
-            val i = Intent(this, OzetActivity::class.java)
-            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            startActivity(i)
         }
     }
 
@@ -127,6 +124,7 @@ class MainActivity : BaseActivity() {
 
     private fun gonder(uri: Uri) {
         tvSonuc.text = "Gönderiliyor..."
+        btnAyarAc.visibility = View.GONE
         val yazi = yaziModu
         yaziModu = false
         val adres = etSunucu.text.toString().trim().trimEnd('/') +
@@ -146,7 +144,11 @@ class MainActivity : BaseActivity() {
             } catch (e: Exception) {
                 "Hata: ${e.message}"
             }
-            runOnUiThread { if (yazi) yaziSonucuIsle(sonuc) else sonucuIsle(sonuc) }
+            runOnUiThread {
+                btnAyarAc.visibility =
+                    if (sonuc.startsWith("Hata: ")) View.VISIBLE else View.GONE
+                if (yazi) yaziSonucuIsle(sonuc) else sonucuIsle(sonuc)
+            }
         }.start()
     }
 

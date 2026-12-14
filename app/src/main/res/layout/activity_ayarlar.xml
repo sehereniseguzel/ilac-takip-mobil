@@ -54,4 +54,11 @@
         android:layout_marginTop="16dp"
         android:textSize="16sp" />
 
+    <Button
+        android:id="@+id/btnBildirim"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Test bildirimi gönder" />
+
 </LinearLayout>

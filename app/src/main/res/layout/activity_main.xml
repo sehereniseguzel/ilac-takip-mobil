@@ -37,18 +37,6 @@
         android:layout_height="wrap_content"
         android:text="Kamerayla çek" />
 
-    <Button
-        android:id="@+id/btnListe"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="İlaçlarım" />
-
-    <Button
-        android:id="@+id/btnAnaSayfa"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Ana sayfa" />
-
     <TextView
         android:id="@+id/tvSonuc"
         android:layout_width="match_parent"
@@ -69,6 +57,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="SKT yazısını çek"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btnAyarAc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ayarlar'ı aç"
         android:visibility="gone" />
 
     <AutoCompleteTextView
