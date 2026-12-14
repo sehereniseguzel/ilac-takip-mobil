@@ -32,6 +32,7 @@ class OzetActivity : BaseActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_ozet)
         menuKur()
+        altCubukKur(R.id.nav_ana)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.ozetKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val bosluk = (16 * resources.displayMetrics.density).toInt()

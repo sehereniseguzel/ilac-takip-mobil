@@ -2,4 +2,15 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="ilac_ust_koyu">#587748</color>
+    <color name="ilac_ust_acik">#6B8A58</color>
+    <color name="ilac_ana">#557F3B</color>
+    <color name="ilac_ana_acik">#EAF1DC</color>
+    <color name="ilac_zemin">#F6F8F1</color>
+    <color name="ilac_cizgi">#DEE5D3</color>
+    <color name="ilac_yazi">#1B2418</color>
+    <color name="ilac_yazi_soluk">#5C6857</color>
+    <color name="skt_kirmizi">#D92D20</color>
+    <color name="skt_sari">#F79009</color>
+    <color name="skt_yesil">#12A150</color>
 </resources>

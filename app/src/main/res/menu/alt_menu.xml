@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_ana"
+        android:icon="@drawable/ic_nav_ana"
+        android:title="Ana sayfa" />
+    <item
+        android:id="@+id/nav_liste"
+        android:icon="@drawable/ic_nav_liste"
+        android:title="İlaçlarım" />
+    <item
+        android:id="@+id/nav_ekle"
+        android:icon="@drawable/ic_nav_ekle"
+        android:title="İlaç ekle" />
+    <item
+        android:id="@+id/nav_ayar"
+        android:icon="@drawable/ic_nav_ayar"
+        android:title="Ayarlar" />
+</menu>
