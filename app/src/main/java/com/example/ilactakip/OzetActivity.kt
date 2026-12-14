@@ -57,6 +57,9 @@ class OzetActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnEkle).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
         }
+        findViewById<Button>(R.id.btnAyarlar).setOnClickListener {
+            startActivity(Intent(this, AyarlarActivity::class.java))
+        }
         findViewById<Button>(R.id.btnTest).setOnClickListener {
             if (Bildirim.izinVar(this)) testBildirimi()
             else izinIste.launch(Manifest.permission.POST_NOTIFICATIONS)

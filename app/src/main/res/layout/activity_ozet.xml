@@ -76,4 +76,10 @@
         android:layout_height="wrap_content"
         android:text="Test bildirimi gönder" />
 
+    <Button
+        android:id="@+id/btnAyarlar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ayarlar" />
+
 </LinearLayout>
