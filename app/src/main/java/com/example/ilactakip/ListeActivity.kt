@@ -20,7 +20,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
-class ListeActivity : AppCompatActivity() {
+class ListeActivity : BaseActivity() {
 
     private val db by lazy { IlacDb(this) }
     private lateinit var lvIlaclar: ListView
@@ -34,6 +34,7 @@ class ListeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_liste)
+        menuKur()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.listeKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val bosluk = (16 * resources.displayMetrics.density).toInt()

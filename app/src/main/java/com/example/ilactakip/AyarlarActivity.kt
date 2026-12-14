@@ -13,7 +13,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
-class AyarlarActivity : AppCompatActivity() {
+class AyarlarActivity : BaseActivity() {
 
     private lateinit var etSunucu: EditText
     private lateinit var tvTest: TextView
@@ -22,6 +22,7 @@ class AyarlarActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_ayarlar)
+        menuKur()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.ayarKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val bosluk = (16 * resources.displayMetrics.density).toInt()

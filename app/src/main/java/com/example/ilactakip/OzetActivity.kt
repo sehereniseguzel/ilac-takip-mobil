@@ -17,7 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.util.Calendar
 
-class OzetActivity : AppCompatActivity() {
+class OzetActivity : BaseActivity() {
 
     private val db by lazy { IlacDb(this) }
     private lateinit var tvToplam: TextView
@@ -35,6 +35,7 @@ class OzetActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_ozet)
+        menuKur()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.ozetKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val bosluk = (16 * resources.displayMetrics.density).toInt()

@@ -16,7 +16,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.util.Calendar
 
-class DetayActivity : AppCompatActivity() {
+class DetayActivity : BaseActivity() {
 
     private val db by lazy { IlacDb(this) }
     private var ilacId = -1L
@@ -34,6 +34,7 @@ class DetayActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_detay)
+        menuKur()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.detayKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
