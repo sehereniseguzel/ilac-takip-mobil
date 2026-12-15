@@ -8,7 +8,10 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 
 open class BaseActivity : AppCompatActivity() {
 
+    private var aktifSekme = 0
+
     protected fun altCubukKur(aktifId: Int) {
+        aktifSekme = aktifId
         val bar = findViewById<BottomNavigationView>(R.id.altCubuk) ?: return
         bar.selectedItemId = aktifId
         bar.setOnItemSelectedListener { item ->
@@ -24,6 +27,13 @@ open class BaseActivity : AppCompatActivity() {
                 startActivity(i)
             }
             true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (aktifSekme != 0) {
+            findViewById<BottomNavigationView>(R.id.altCubuk)?.selectedItemId = aktifSekme
         }
     }
 
