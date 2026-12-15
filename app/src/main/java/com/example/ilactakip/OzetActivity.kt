@@ -1,6 +1,10 @@
 package com.example.ilactakip
 
 import android.content.Intent
+import android.view.View
+import android.graphics.Color
+import android.widget.LinearLayout
+import com.google.android.material.card.MaterialCardView
 import android.os.Bundle
 import android.Manifest
 import android.widget.Toast
@@ -35,10 +39,10 @@ class OzetActivity : BaseActivity() {
         altCubukKur(R.id.nav_ana)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.ozetKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val bosluk = (16 * resources.displayMetrics.density).toInt()
-            v.setPadding(
-                bars.left + bosluk, bars.top + bosluk,
-                bars.right + bosluk, bars.bottom + bosluk
+            v.setPadding(bars.left, 0, bars.right, 0)
+            val bosluk = (20 * resources.displayMetrics.density).toInt()
+            findViewById<View>(R.id.ustAlan).setPadding(
+                bosluk, bars.top + bosluk, bosluk, bosluk
             )
             insets
         }
@@ -81,9 +85,44 @@ class OzetActivity : BaseActivity() {
             }
         }
         tvToplam.text = "Toplam: ${hepsi.size} ilaç"
-        tvKirmizi.text = "Kırmızı (SKT geçmiş ya da 3 aydan az): $kirmizi"
-        tvSari.text = "Sarı (3-6 ay arası): $sari"
-        tvYesil.text = "Yeşil (6 aydan fazla): $yesil"
+        tvKirmizi.text = "3 aydan az: $kirmizi"
+        tvSari.text = "3-6 ay: $sari"
+        tvYesil.text = "6 aydan fazla: $yesil"
+        findViewById<DonutView>(R.id.donut).veriGir(kirmizi, sari, yesil)
+
+        val liste = findViewById<LinearLayout>(R.id.yaklasanListe)
+        liste.removeAllViews()
+        val yakinlar = hepsi
+            .filter { kalanAy(it.skt) != null }
+            .sortedBy { kalanAy(it.skt)!! }
+            .take(3)
+        for (ilac in yakinlar) {
+            val k = kalanAy(ilac.skt)!!
+            val satir = layoutInflater.inflate(R.layout.item_yaklasan, liste, false)
+            satir.findViewById<TextView>(R.id.tvAd).text = ilac.ad
+            satir.findViewById<TextView>(R.id.tvDetay).text =
+                "SKT ${ilac.skt}  ·  Parti ${ilac.parti}"
+            val serit: Int
+            val zemin: String
+            val yazi: String
+            when {
+                k < 3 -> { serit = R.color.skt_kirmizi; zemin = "#FEE4E2"; yazi = "#A31B12" }
+                k < 6 -> { serit = R.color.skt_sari; zemin = "#FEF0C7"; yazi = "#7A4A00" }
+                else -> { serit = R.color.skt_yesil; zemin = "#D1FADF"; yazi = "#05603A" }
+            }
+            val etiket = when {
+                k < 0 -> "SKT geçti"
+                k == 0 -> "Bu ay"
+                else -> "$k ay kaldı"
+            }
+            satir.findViewById<View>(R.id.seritRenk).setBackgroundColor(getColor(serit))
+            satir.findViewById<MaterialCardView>(R.id.kutuEtiket)
+                .setCardBackgroundColor(Color.parseColor(zemin))
+            val tvEtiket = satir.findViewById<TextView>(R.id.tvEtiket)
+            tvEtiket.text = etiket
+            tvEtiket.setTextColor(Color.parseColor(yazi))
+            liste.addView(satir)
+        }
 
         val enYakin = hepsi
             .filter { kalanAy(it.skt) != null }
