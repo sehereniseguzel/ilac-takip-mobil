@@ -35,6 +35,7 @@ class DetayActivity : BaseActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_detay)
         menuKur()
+        altCubukKur(R.id.nav_liste)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.detayKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)

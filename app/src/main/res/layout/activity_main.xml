@@ -3,97 +3,113 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
-    <include layout="@layout/bar_ust" />
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Yeni İlaç Ekle"
-        android:textSize="24sp"
-        android:textStyle="bold" />
-
-    <EditText
-        android:id="@+id/etSunucu"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:visibility="gone"
-        android:hint="Sunucu adresi"
-        android:inputType="textUri"
-        android:text="http://10.110.212.175:8000" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-    <Button
-        android:id="@+id/btnSec"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Karekod fotoğrafı seç" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-    <Button
-        android:id="@+id/btnCek"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Kamerayla çek" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Yeni İlaç Ekle"
+                android:textColor="@color/ilac_yazi"
+                android:textSize="24sp"
+                android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/tvSonuc"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Sonuç burada görünecek"
-        android:textSize="16sp" />
+            <EditText
+                android:id="@+id/etSunucu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="Sunucu adresi"
+                android:inputType="textUri"
+                android:text="http://10.110.212.175:8000"
+                android:visibility="gone" />
 
-    <Button
-        android:id="@+id/btnTekrar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Karekodu tekrar çek"
-        android:visibility="gone" />
+            <Button
+                android:id="@+id/btnSec"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Karekod fotoğrafı seç" />
 
-    <Button
-        android:id="@+id/btnYazi"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="SKT yazısını çek"
-        android:visibility="gone" />
+            <Button
+                android:id="@+id/btnCek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Kamerayla çek" />
 
-    <Button
-        android:id="@+id/btnAyarAc"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Ayarlar'ı aç"
-        android:visibility="gone" />
+            <TextView
+                android:id="@+id/tvSonuc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Sonuç burada görünecek"
+                android:textSize="16sp" />
 
-    <AutoCompleteTextView
-        android:id="@+id/etAd"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:completionThreshold="1"
-        android:hint="İlaç adı"
-        android:inputType="text" />
+            <Button
+                android:id="@+id/btnTekrar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Karekodu tekrar çek"
+                android:visibility="gone" />
 
-    <EditText
-        android:id="@+id/etSkt"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="SKT (AA/YYYY)"
-        android:inputType="text" />
+            <Button
+                android:id="@+id/btnYazi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="SKT yazısını çek"
+                android:visibility="gone" />
 
-    <EditText
-        android:id="@+id/etParti"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Parti no"
-        android:inputType="text" />
+            <Button
+                android:id="@+id/btnAyarAc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ayarlar'ı aç"
+                android:visibility="gone" />
 
-    <Button
-        android:id="@+id/btnKaydet"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Kaydet" />
+            <AutoCompleteTextView
+                android:id="@+id/etAd"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:completionThreshold="1"
+                android:hint="İlaç adı"
+                android:inputType="text" />
+
+            <EditText
+                android:id="@+id/etSkt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="SKT (AA/YYYY)"
+                android:inputType="text" />
+
+            <EditText
+                android:id="@+id/etParti"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Parti no"
+                android:inputType="text" />
+
+            <Button
+                android:id="@+id/btnKaydet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Kaydet" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <include layout="@layout/alt_cubuk" />
 
 </LinearLayout>

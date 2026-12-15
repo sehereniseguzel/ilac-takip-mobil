@@ -30,6 +30,7 @@ class AyarlarActivity : BaseActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_ayarlar)
         menuKur()
+        altCubukKur(R.id.nav_ayar)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.ayarKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val bosluk = (16 * resources.displayMetrics.density).toInt()

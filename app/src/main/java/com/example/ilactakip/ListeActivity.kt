@@ -35,6 +35,7 @@ class ListeActivity : BaseActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_liste)
         menuKur()
+        altCubukKur(R.id.nav_liste)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.listeKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val bosluk = (16 * resources.displayMetrics.density).toInt()

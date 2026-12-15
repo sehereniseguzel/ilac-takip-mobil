@@ -3,103 +3,115 @@
     android:id="@+id/listeKok"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
-    <include layout="@layout/bar_ust" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="İlaçlarım"
-        android:textSize="24sp"
-        android:textStyle="bold" />
-
-    <Button
-        android:id="@+id/btnYeni"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Yeni ilaç ekle" />
-
-    <Button
-        android:id="@+id/btnPaylas"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Listeyi paylaş" />
-
-    <EditText
-        android:id="@+id/etAra"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="İlaç ara"
-        android:inputType="text" />
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="İlaçlarım"
+            android:textColor="@color/ilac_yazi"
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btnFHepsi"
-            android:layout_width="0dp"
+            android:id="@+id/btnYeni"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minWidth="0dp"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp"
-            android:text="Hepsi"
-            android:textSize="12sp" />
+            android:layout_marginTop="16dp"
+            android:text="Yeni ilaç ekle"
+            android:visibility="gone" />
 
         <Button
-            android:id="@+id/btnFKirmizi"
-            android:layout_width="0dp"
+            android:id="@+id/btnPaylas"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="4dp"
-            android:layout_weight="1"
-            android:minWidth="0dp"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp"
-            android:text="Kırmızı"
-            android:textSize="12sp" />
+            android:layout_marginTop="12dp"
+            android:text="Listeyi paylaş" />
+
+        <EditText
+            android:id="@+id/etAra"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="İlaç ara"
+            android:inputType="text" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnFHepsi"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
+                android:text="Hepsi"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnFKirmizi"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
+                android:text="Kırmızı"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnFSari"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
+                android:text="Sarı"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnFYesil"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
+                android:text="Yeşil"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ListView
+            android:id="@+id/lvIlaclar"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="16dp"
+            android:layout_weight="1" />
 
         <Button
-            android:id="@+id/btnFSari"
-            android:layout_width="0dp"
+            android:id="@+id/btnSil"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="4dp"
-            android:layout_weight="1"
-            android:minWidth="0dp"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp"
-            android:text="Sarı"
-            android:textSize="12sp" />
+            android:text="Seçilenleri sil"
+            android:visibility="gone" />
 
-        <Button
-            android:id="@+id/btnFYesil"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="4dp"
-            android:layout_weight="1"
-            android:minWidth="0dp"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp"
-            android:text="Yeşil"
-            android:textSize="12sp" />
     </LinearLayout>
 
-    <ListView
-        android:id="@+id/lvIlaclar"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        android:layout_weight="1" />
-
-    <Button
-        android:id="@+id/btnSil"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Seçilenleri sil"
-        android:visibility="gone" />
+    <include layout="@layout/alt_cubuk" />
 
 </LinearLayout>
