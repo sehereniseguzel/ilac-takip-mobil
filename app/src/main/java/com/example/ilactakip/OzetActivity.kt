@@ -42,7 +42,7 @@ class OzetActivity : BaseActivity() {
             v.setPadding(bars.left, 0, bars.right, 0)
             val bosluk = (20 * resources.displayMetrics.density).toInt()
             findViewById<View>(R.id.ustAlan).setPadding(
-                bosluk, bars.top + bosluk, bosluk, bosluk
+                bosluk, bars.top + bosluk, bosluk, bosluk * 3
             )
             insets
         }
@@ -52,6 +52,10 @@ class OzetActivity : BaseActivity() {
         tvSari = findViewById(R.id.tvSari)
         tvYesil = findViewById(R.id.tvYesil)
         tvYakin = findViewById(R.id.tvYakin)
+
+        findViewById<TextView>(R.id.tvTumu).setOnClickListener {
+            startActivity(Intent(this, ListeActivity::class.java))
+        }
 
         val istek = PeriodicWorkRequestBuilder<SktIsi>(1, TimeUnit.DAYS).build()
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
@@ -79,9 +83,15 @@ class OzetActivity : BaseActivity() {
             }
         }
         tvToplam.text = "Toplam: ${hepsi.size} ilaç"
-        tvKirmizi.text = "3 aydan az: $kirmizi"
-        tvSari.text = "3-6 ay: $sari"
-        tvYesil.text = "6 aydan fazla: $yesil"
+        findViewById<TextView>(R.id.tvTarih).text =
+            java.text.SimpleDateFormat("d MMMM yyyy, EEEE", java.util.Locale("tr", "TR"))
+                .format(java.util.Date())
+        tvKirmizi.text = "3 aydan az"
+        tvSari.text = "3-6 ay"
+        tvYesil.text = "6 aydan fazla"
+        findViewById<TextView>(R.id.tvKirmiziSayi).text = kirmizi.toString()
+        findViewById<TextView>(R.id.tvSariSayi).text = sari.toString()
+        findViewById<TextView>(R.id.tvYesilSayi).text = yesil.toString()
         findViewById<DonutView>(R.id.donut).veriGir(kirmizi, sari, yesil)
 
         val liste = findViewById<LinearLayout>(R.id.yaklasanListe)
