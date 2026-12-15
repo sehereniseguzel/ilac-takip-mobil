@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -14,99 +15,328 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Yeni İlaç Ekle"
-                android:textColor="@color/ilac_yazi"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/etSunucu"
+            <LinearLayout
+                android:id="@+id/ustAlan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:hint="Sunucu adresi"
-                android:inputType="textUri"
-                android:text="http://10.110.212.175:8000"
-                android:visibility="gone" />
+                android:background="@drawable/bg_ust_gradient"
+                android:orientation="vertical"
+                android:padding="20dp">
 
-            <Button
-                android:id="@+id/btnSec"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Yeni ilaç ekle"
+                    android:textColor="@color/white"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Karekodu fotoğrafla, bilgiler otomatik dolsun"
+                    android:textColor="@color/ilac_ana_acik"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Karekod fotoğrafı seç" />
+                android:orientation="vertical"
+                android:padding="16dp">
 
-            <Button
-                android:id="@+id/btnCek"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Kamerayla çek" />
+                <EditText
+                    android:id="@+id/etSunucu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Sunucu adresi"
+                    android:inputType="textUri"
+                    android:text="http://10.110.212.175:8000"
+                    android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/tvSonuc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Sonuç burada görünecek"
-                android:textSize="16sp" />
+                <!-- Fotoğraf kaynağı -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/ilac_cizgi"
+                    app:strokeWidth="1dp">
 
-            <Button
-                android:id="@+id/btnTekrar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Karekodu tekrar çek"
-                android:visibility="gone" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-            <Button
-                android:id="@+id/btnYazi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="SKT yazısını çek"
-                android:visibility="gone" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Fotoğraf kaynağı"
+                            android:textColor="@color/ilac_yazi"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnAyarAc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Ayarlar'ı aç"
-                android:visibility="gone" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
 
-            <AutoCompleteTextView
-                android:id="@+id/etAd"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:completionThreshold="1"
-                android:hint="İlaç adı"
-                android:inputType="text" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnCek"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:text="Fotoğraf çek"
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="@color/ilac_ana"
+                                app:cornerRadius="14dp"
+                                app:icon="@drawable/ic_kamera"
+                                app:iconGravity="textStart"
+                                app:iconPadding="8dp"
+                                app:iconSize="20dp" />
 
-            <EditText
-                android:id="@+id/etSkt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="SKT (AA/YYYY)"
-                android:inputType="text" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnSec"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:text="Galeriden seç"
+                                android:textColor="@color/ilac_ana"
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                app:cornerRadius="14dp"
+                                app:icon="@drawable/ic_galeri"
+                                app:iconGravity="textStart"
+                                app:iconPadding="8dp"
+                                app:iconSize="20dp"
+                                app:iconTint="@color/ilac_ana"
+                                app:strokeColor="@color/ilac_ana" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-            <EditText
-                android:id="@+id/etParti"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Parti no"
-                android:inputType="text" />
+                <!-- Durum kutusu -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/kutuSonuc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/ilac_ana_acik"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/ilac_cizgi"
+                    app:strokeWidth="1dp">
 
-            <Button
-                android:id="@+id/btnKaydet"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Kaydet" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
 
+                        <ImageView
+                            android:id="@+id/ikonSonuc"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_tik_daire"
+                            app:tint="@color/ilac_ana" />
+
+                        <TextView
+                            android:id="@+id/tvSonuc"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="Fotoğraf seçince bilgiler burada görünür"
+                            android:textColor="@color/ilac_yazi"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTekrar"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Karekodu tekrar çek"
+                    android:textColor="@color/ilac_ana"
+                    android:visibility="gone"
+                    app:cornerRadius="14dp"
+                    app:strokeColor="@color/ilac_ana" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAyarAc"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Ayarlar'ı aç"
+                    android:textColor="@color/ilac_ana"
+                    android:visibility="gone"
+                    app:cornerRadius="14dp"
+                    app:strokeColor="@color/ilac_ana" />
+
+                <!-- Bilgi alanları -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/ilac_cizgi"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="İlaç adı"
+                            android:textColor="@color/ilac_yazi"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <AutoCompleteTextView
+                            android:id="@+id/etAd"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/bg_alan"
+                            android:completionThreshold="1"
+                            android:hint="İlaç adı"
+                            android:inputType="text"
+                            android:maxLines="1"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:textColor="@color/ilac_yazi"
+                            android:textColorHint="@color/ilac_yazi_soluk"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Son kullanma tarihi"
+                                    android:textColor="@color/ilac_yazi"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <EditText
+                                    android:id="@+id/etSkt"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="48dp"
+                                    android:layout_marginTop="6dp"
+                                    android:background="@drawable/bg_alan"
+                                    android:hint="AA/YYYY"
+                                    android:inputType="text"
+                                    android:maxLines="1"
+                                    android:paddingStart="14dp"
+                                    android:paddingEnd="14dp"
+                                    android:textColor="@color/ilac_yazi"
+                                    android:textColorHint="@color/ilac_yazi_soluk"
+                                    android:textSize="15sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Parti no"
+                                    android:textColor="@color/ilac_yazi"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <EditText
+                                    android:id="@+id/etParti"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="48dp"
+                                    android:layout_marginTop="6dp"
+                                    android:background="@drawable/bg_alan"
+                                    android:hint="Parti no"
+                                    android:inputType="text"
+                                    android:maxLines="1"
+                                    android:paddingStart="14dp"
+                                    android:paddingEnd="14dp"
+                                    android:textColor="@color/ilac_yazi"
+                                    android:textColorHint="@color/ilac_yazi_soluk"
+                                    android:textSize="15sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnYazi"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Okunmadı mı? SKT yazısını fotoğrafla"
+                    android:textColor="@color/ilac_ana"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnKaydet"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="4dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="Kaydet"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/ilac_ana"
+                    app:cornerRadius="16dp"
+                    app:icon="@drawable/ic_tik_daire"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconSize="22dp" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

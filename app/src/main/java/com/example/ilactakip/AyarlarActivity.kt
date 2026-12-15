@@ -1,16 +1,20 @@
 package com.example.ilactakip
 
+import android.Manifest
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import android.Manifest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.card.MaterialCardView
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
@@ -19,30 +23,33 @@ class AyarlarActivity : BaseActivity() {
 
     private lateinit var etSunucu: EditText
     private lateinit var tvTest: TextView
+    private lateinit var kutuTest: MaterialCardView
+    private lateinit var ikonTest: ImageView
     private val izinIste =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
             if (verildi) testBildirimi()
             else Toast.makeText(this, "Bildirim izni verilmedi", Toast.LENGTH_LONG).show()
         }
 
+    private fun dp(x: Int) = (x * resources.displayMetrics.density).toInt()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_ayarlar)
-        menuKur()
         altCubukKur(R.id.nav_ayar)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.ayarKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val bosluk = (16 * resources.displayMetrics.density).toInt()
-            v.setPadding(
-                bars.left + bosluk, bars.top + bosluk,
-                bars.right + bosluk, bars.bottom + bosluk
-            )
+            v.setPadding(bars.left, 0, bars.right, 0)
+            val b = dp(20)
+            findViewById<View>(R.id.ustAlan).setPadding(b, bars.top + b, b, b)
             insets
         }
 
         etSunucu = findViewById(R.id.etAyarSunucu)
         tvTest = findViewById(R.id.tvTest)
+        kutuTest = findViewById(R.id.kutuTest)
+        ikonTest = findViewById(R.id.ikonTest)
 
         val kayitli = getSharedPreferences("ayarlar", MODE_PRIVATE).getString("sunucu", null)
         etSunucu.setText(kayitli ?: "http://")
@@ -74,10 +81,30 @@ class AyarlarActivity : BaseActivity() {
 
     private fun adresAl() = etSunucu.text.toString().trim().trimEnd('/')
 
+    // Test sonucu kutusu: normalde yeşil, sorunda sarı
+    private fun testYaz(metin: String, uyari: Boolean = false) {
+        kutuTest.visibility = View.VISIBLE
+        tvTest.text = metin
+        if (uyari) {
+            kutuTest.setCardBackgroundColor(Color.parseColor("#FEF0C7"))
+            kutuTest.strokeColor = Color.parseColor("#FEDF89")
+            ikonTest.setImageResource(R.drawable.ic_uyari)
+            ikonTest.imageTintList = ColorStateList.valueOf(Color.parseColor("#7A4A00"))
+            tvTest.setTextColor(Color.parseColor("#7A4A00"))
+        } else {
+            kutuTest.setCardBackgroundColor(getColor(R.color.ilac_ana_acik))
+            kutuTest.strokeColor = getColor(R.color.ilac_cizgi)
+            ikonTest.setImageResource(R.drawable.ic_tik_daire)
+            ikonTest.imageTintList = ColorStateList.valueOf(getColor(R.color.ilac_ana))
+            tvTest.setTextColor(getColor(R.color.ilac_yazi))
+        }
+    }
+
     private fun baglantiTest() {
         val adres = adresAl()
-        tvTest.text = "Deneniyor..."
+        testYaz("Deneniyor...")
         Thread {
+            var sorun = false
             val sonuc = try {
                 val istemci = OkHttpClient.Builder()
                     .connectTimeout(5, TimeUnit.SECONDS)
@@ -86,12 +113,16 @@ class AyarlarActivity : BaseActivity() {
                 val istek = Request.Builder().url("$adres/").build()
                 istemci.newCall(istek).execute().use {
                     if (it.isSuccessful) "Sunucu çalışıyor"
-                    else "Sunucu cevap verdi ama hata döndürdü (${it.code})"
+                    else {
+                        sorun = true
+                        "Sunucu cevap verdi ama hata döndürdü (${it.code})"
+                    }
                 }
             } catch (e: Exception) {
+                sorun = true
                 "Sunucuya ulaşılamıyor: ${e.message}"
             }
-            runOnUiThread { tvTest.text = sonuc }
+            runOnUiThread { testYaz(sonuc, sorun) }
         }.start()
     }
 }

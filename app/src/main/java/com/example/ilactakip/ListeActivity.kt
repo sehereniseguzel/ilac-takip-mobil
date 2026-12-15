@@ -1,55 +1,71 @@
 package com.example.ilactakip
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.widget.EditText
-import android.widget.Toast
-import android.graphics.Color
-import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.chip.Chip
 
 class ListeActivity : BaseActivity() {
 
     private val db by lazy { IlacDb(this) }
     private lateinit var lvIlaclar: ListView
     private lateinit var btnSil: Button
+    private lateinit var tvSayi: TextView
+    private lateinit var chipler: List<Chip>
     private var liste: List<Ilac> = emptyList()
     private val secili = mutableSetOf<Long>()
     private var aramaMetni = ""
     private var renkFiltresi = 0
 
+    private fun dp(x: Int) = (x * resources.displayMetrics.density).toInt()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_liste)
-        menuKur()
         altCubukKur(R.id.nav_liste)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.listeKok)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val bosluk = (16 * resources.displayMetrics.density).toInt()
-            v.setPadding(
-                bars.left + bosluk, bars.top + bosluk,
-                bars.right + bosluk, bars.bottom + bosluk
-            )
+            v.setPadding(bars.left, 0, bars.right, 0)
+            val b = dp(20)
+            findViewById<View>(R.id.ustAlan).setPadding(b, bars.top + b, b, b)
             insets
         }
 
         lvIlaclar = findViewById(R.id.lvIlaclar)
         btnSil = findViewById(R.id.btnSil)
-        findViewById<Button>(R.id.btnYeni).setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
+        tvSayi = findViewById(R.id.tvSayi)
+
+        chipler = listOf(R.id.chipHepsi, R.id.chipKirmizi, R.id.chipSari, R.id.chipYesil)
+            .map { findViewById<Chip>(it) }
+        val noktaRenkleri = listOf(null, R.color.skt_kirmizi, R.color.skt_sari, R.color.skt_yesil)
+        chipler.forEachIndexed { i, c ->
+            c.setOnClickListener { renkFiltresi = i; yenile() }
+            val r = noktaRenkleri[i]
+            if (r != null) {
+                c.chipIcon = nokta(r)
+                c.isChipIconVisible = true
+                c.chipIconSize = dp(9).toFloat()
+                c.chipIconTint = null
+            }
         }
 
         lvIlaclar.setOnItemLongClickListener { _, _, position, _ ->
@@ -67,7 +83,7 @@ class ListeActivity : BaseActivity() {
         }
         btnSil.setOnClickListener { silOnay() }
 
-        findViewById<Button>(R.id.btnPaylas).setOnClickListener { paylas() }
+        findViewById<View>(R.id.btnPaylas).setOnClickListener { paylas() }
 
         findViewById<EditText>(R.id.etAra).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -77,10 +93,6 @@ class ListeActivity : BaseActivity() {
                 yenile()
             }
         })
-        findViewById<Button>(R.id.btnFHepsi).setOnClickListener { renkFiltresi = 0; yenile() }
-        findViewById<Button>(R.id.btnFKirmizi).setOnClickListener { renkFiltresi = 1; yenile() }
-        findViewById<Button>(R.id.btnFSari).setOnClickListener { renkFiltresi = 2; yenile() }
-        findViewById<Button>(R.id.btnFYesil).setOnClickListener { renkFiltresi = 3; yenile() }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -98,6 +110,14 @@ class ListeActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         yenile()
+    }
+
+    private fun nokta(renk: Int): GradientDrawable {
+        val d = GradientDrawable()
+        d.shape = GradientDrawable.OVAL
+        d.setColor(getColor(renk))
+        d.setSize(dp(9), dp(9))
+        return d
     }
 
     private fun sec(id: Long) {
@@ -140,6 +160,31 @@ class ListeActivity : BaseActivity() {
             .show()
     }
 
+    private fun chipleriGuncelle() {
+        val hepsi = db.hepsi()
+        val sayilar = listOf(
+            hepsi.size,
+            hepsi.count { renkKodu(it.skt) == 1 },
+            hepsi.count { renkKodu(it.skt) == 2 },
+            hepsi.count { renkKodu(it.skt) == 3 }
+        )
+        val adlar = listOf("Hepsi", "Kırmızı", "Sarı", "Yeşil")
+        chipler.forEachIndexed { i, c ->
+            c.text = "${adlar[i]} ${sayilar[i]}"
+            if (i == renkFiltresi) {
+                c.chipBackgroundColor = ColorStateList.valueOf(getColor(R.color.ilac_ana))
+                c.setTextColor(Color.WHITE)
+                c.chipStrokeWidth = 0f
+            } else {
+                c.chipBackgroundColor = ColorStateList.valueOf(Color.WHITE)
+                c.setTextColor(getColor(R.color.ilac_yazi))
+                c.chipStrokeWidth = dp(1).toFloat()
+                c.chipStrokeColor = ColorStateList.valueOf(getColor(R.color.ilac_cizgi))
+            }
+        }
+        tvSayi.text = "${hepsi.size} kayıtlı ilaç · SKT'ye göre sıralı"
+    }
+
     private fun yenile() {
         val tr = java.util.Locale.forLanguageTag("tr")
         val sorgu = aramaMetni.lowercase(tr)
@@ -149,31 +194,77 @@ class ListeActivity : BaseActivity() {
             .sortedBy { sktAnahtar(it.skt) }
         secili.retainAll(liste.map { it.id }.toSet())
         lvIlaclar.adapter = object : ArrayAdapter<Ilac>(
-            this, android.R.layout.simple_list_item_1, liste
+            this, R.layout.item_ilac, liste
         ) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val v = super.getView(position, convertView, parent) as TextView
+                val v = convertView ?: layoutInflater.inflate(R.layout.item_ilac, parent, false)
                 val ilac = getItem(position)!!
                 val isaretli = ilac.id in secili
-                v.text = (if (isaretli) "✓ " else "") +
-                        "${ilac.ad}\nSKT: ${ilac.skt}   Parti: ${ilac.parti}"
-                v.setBackgroundColor(
-                    if (isaretli) Color.parseColor("#90CAF9") else durumRengi(ilac.skt)
-                )
-                v.setTextColor(Color.BLACK)
+                val kalan = kalanAy(ilac.skt)
+
+                v.findViewById<TextView>(R.id.tvAd).text =
+                    (if (isaretli) "✓ " else "") + ilac.ad
+                v.findViewById<TextView>(R.id.tvDetay).text =
+                    "SKT ${ilac.skt}  ·  Parti ${ilac.parti}"
+
+                val serit: Int
+                val zemin: String
+                val yazi: String
+                when {
+                    kalan == null -> {
+                        serit = R.color.ilac_yazi_soluk; zemin = "#E4EADA"; yazi = "#404B3B"
+                    }
+                    kalan < 3 -> {
+                        serit = R.color.skt_kirmizi; zemin = "#FEE4E2"; yazi = "#A31B12"
+                    }
+                    kalan < 6 -> {
+                        serit = R.color.skt_sari; zemin = "#FEF0C7"; yazi = "#7A4A00"
+                    }
+                    else -> {
+                        serit = R.color.skt_yesil; zemin = "#D1FADF"; yazi = "#05603A"
+                    }
+                }
+                val etiket = when {
+                    kalan == null -> "Tarih yok"
+                    kalan < 0 -> "SKT geçti"
+                    kalan == 0 -> "Bu ay"
+                    else -> "$kalan ay kaldı"
+                }
+                v.findViewById<View>(R.id.seritRenk).setBackgroundColor(getColor(serit))
+                v.findViewById<MaterialCardView>(R.id.kutuEtiket)
+                    .setCardBackgroundColor(Color.parseColor(zemin))
+                val tvEtiket = v.findViewById<TextView>(R.id.tvEtiket)
+                tvEtiket.text = etiket
+                tvEtiket.setTextColor(Color.parseColor(yazi))
+
+                val kart = v.findViewById<MaterialCardView>(R.id.kart)
+                if (isaretli) {
+                    kart.setCardBackgroundColor(getColor(R.color.ilac_ana_acik))
+                    kart.strokeColor = getColor(R.color.ilac_ana)
+                    kart.strokeWidth = dp(2)
+                } else {
+                    kart.setCardBackgroundColor(getColor(R.color.white))
+                    kart.strokeColor = getColor(R.color.ilac_cizgi)
+                    kart.strokeWidth = dp(1)
+                }
                 return v
             }
         }
+        chipleriGuncelle()
         guncelle()
     }
 
-    private fun renkKodu(skt: String): Int {
+    private fun kalanAy(skt: String): Int? {
         val p = skt.split("/")
-        val ay = p.getOrNull(0)?.toIntOrNull() ?: return 0
-        val yil = p.getOrNull(1)?.toIntOrNull() ?: return 0
+        val ay = p.getOrNull(0)?.toIntOrNull() ?: return null
+        val yil = p.getOrNull(1)?.toIntOrNull() ?: return null
         val bugun = java.util.Calendar.getInstance()
         val simdi = bugun.get(java.util.Calendar.YEAR) * 12 + bugun.get(java.util.Calendar.MONTH)
-        val kalan = (yil * 12 + (ay - 1)) - simdi
+        return (yil * 12 + (ay - 1)) - simdi
+    }
+
+    private fun renkKodu(skt: String): Int {
+        val kalan = kalanAy(skt) ?: return 0
         return when {
             kalan < 3 -> 1
             kalan < 6 -> 2
@@ -187,20 +278,5 @@ class ListeActivity : BaseActivity() {
         val ay = p[0].toIntOrNull() ?: 99
         val yil = p[1].toIntOrNull() ?: 9999
         return yil * 100 + ay
-    }
-
-    private fun durumRengi(skt: String): Int {
-        val p = skt.split("/")
-        val ay = p.getOrNull(0)?.toIntOrNull()
-        val yil = p.getOrNull(1)?.toIntOrNull()
-        if (ay == null || yil == null) return Color.LTGRAY
-        val bugun = java.util.Calendar.getInstance()
-        val simdi = bugun.get(java.util.Calendar.YEAR) * 12 + bugun.get(java.util.Calendar.MONTH)
-        val kalan = (yil * 12 + (ay - 1)) - simdi
-        return when {
-            kalan < 3 -> Color.parseColor("#FFCDD2")
-            kalan < 6 -> Color.parseColor("#FFF59D")
-            else -> Color.parseColor("#C8E6C9")
-        }
     }
 }

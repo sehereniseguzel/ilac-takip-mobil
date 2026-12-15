@@ -1,31 +1,33 @@
 package com.example.ilactakip
 
-import androidx.core.content.FileProvider
-import java.io.File
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
-import android.view.View
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import org.json.JSONObject
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Button
-import android.widget.Toast
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.card.MaterialCardView
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 class MainActivity : BaseActivity() {
@@ -37,6 +39,8 @@ class MainActivity : BaseActivity() {
 
     private lateinit var etSunucu: EditText
     private lateinit var tvSonuc: TextView
+    private lateinit var kutuSonuc: MaterialCardView
+    private lateinit var ikonSonuc: ImageView
     private lateinit var etAd: EditText
     private lateinit var etSkt: EditText
     private lateinit var etParti: EditText
@@ -48,6 +52,8 @@ class MainActivity : BaseActivity() {
     private lateinit var btnYazi: Button
     private lateinit var btnAyarAc: Button
     private val db by lazy { IlacDb(this) }
+
+    private fun dp(x: Int) = (x * resources.displayMetrics.density).toInt()
 
     private val fotoSec =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -65,15 +71,12 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-        menuKur()
         altCubukKur(R.id.nav_ekle)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val bosluk = (16 * resources.displayMetrics.density).toInt()
-            v.setPadding(
-                bars.left + bosluk, bars.top + bosluk,
-                bars.right + bosluk, bars.bottom + bosluk
-            )
+            v.setPadding(bars.left, 0, bars.right, 0)
+            val b = dp(20)
+            findViewById<View>(R.id.ustAlan).setPadding(b, bars.top + b, b, b)
             insets
         }
 
@@ -81,6 +84,8 @@ class MainActivity : BaseActivity() {
         getSharedPreferences("ayarlar", MODE_PRIVATE)
             .getString("sunucu", null)?.let { etSunucu.setText(it) }
         tvSonuc = findViewById(R.id.tvSonuc)
+        kutuSonuc = findViewById(R.id.kutuSonuc)
+        ikonSonuc = findViewById(R.id.ikonSonuc)
         etAd = findViewById(R.id.etAd)
         etSkt = findViewById(R.id.etSkt)
         etParti = findViewById(R.id.etParti)
@@ -122,9 +127,24 @@ class MainActivity : BaseActivity() {
         )
     }
 
+    // Durum kutusu: normalde yeşil, uyarıda sarı
+    private fun sonucYaz(metin: String, uyari: Boolean = false) {
+        tvSonuc.text = metin
+        if (uyari) {
+            kutuSonuc.setCardBackgroundColor(Color.parseColor("#FEF0C7"))
+            kutuSonuc.strokeColor = Color.parseColor("#FEDF89")
+            ikonSonuc.imageTintList = ColorStateList.valueOf(Color.parseColor("#7A4A00"))
+            tvSonuc.setTextColor(Color.parseColor("#7A4A00"))
+        } else {
+            kutuSonuc.setCardBackgroundColor(getColor(R.color.ilac_ana_acik))
+            kutuSonuc.strokeColor = getColor(R.color.ilac_cizgi)
+            ikonSonuc.imageTintList = ColorStateList.valueOf(getColor(R.color.ilac_ana))
+            tvSonuc.setTextColor(getColor(R.color.ilac_yazi))
+        }
+    }
 
     private fun gonder(uri: Uri) {
-        tvSonuc.text = "Gönderiliyor..."
+        sonucYaz("Gönderiliyor...")
         btnAyarAc.visibility = View.GONE
         val yazi = yaziModu
         yaziModu = false
@@ -180,17 +200,17 @@ class MainActivity : BaseActivity() {
                 sonGtin = j.getString("gtin")
                 adTabloda = ad.isNotEmpty()
                 basarisiz = 0
-                tvSonuc.text = if (ad.isEmpty())
-                    "İlaç tabloda yok, adını yazın"
+                if (ad.isEmpty())
+                    sonucYaz("İlaç tabloda yok, adını yazın", true)
                 else
-                    "Karekod okundu, bilgileri kontrol edin"
+                    sonucYaz("Karekod okundu, bilgileri kontrol edin")
             } else {
                 sonGtin = null
                 basarisiz++
-                tvSonuc.text = "Okunamadı: " + j.optString("neden", "bilinmeyen sebep")
+                sonucYaz("Okunamadı: " + j.optString("neden", "bilinmeyen sebep"), true)
             }
         } catch (e: Exception) {
-            tvSonuc.text = cevap
+            sonucYaz(cevap, true)
         }
         yedekDugmeleriniGuncelle()
     }
@@ -205,36 +225,36 @@ class MainActivity : BaseActivity() {
             if (j.optString("durum") == "okundu") {
                 val skt = j.getString("skt")
                 etSkt.setText(skt)
-                tvSonuc.text = "SKT yazıdan okundu: $skt. İlaç adını ve parti no'yu yazın, tarihi kontrol edin"
+                sonucYaz("SKT yazıdan okundu: $skt. İlaç adını ve parti no'yu yazın, tarihi kontrol edin")
             } else {
                 etSkt.setText("")
-                tvSonuc.text = "SKT yazıdan okunamadı. Bilgileri elle yazıp kaydedebilirsiniz"
+                sonucYaz("SKT yazıdan okunamadı. Bilgileri elle yazıp kaydedebilirsiniz", true)
             }
         } catch (e: Exception) {
-            tvSonuc.text = cevap
+            sonucYaz(cevap, true)
         }
     }
 
     private fun yedekDugmeleriniGuncelle() {
         btnTekrar.visibility = if (basarisiz == 1) View.VISIBLE else View.GONE
-        btnYazi.visibility = if (basarisiz >= 1) View.VISIBLE else View.GONE
     }
+
     private fun kaydet() {
         val gtin = sonGtin
         val ad = etAd.text.toString().trim()
         val skt = etSkt.text.toString().trim()
         val parti = etParti.text.toString().trim()
         if (gtin == null) {
-            tvSonuc.text = "Önce bir karekod okutun"
+            sonucYaz("Önce bir karekod okutun", true)
             return
         }
         if (ad.isEmpty()) {
-            tvSonuc.text = "İlaç adını yazın"
+            sonucYaz("İlaç adını yazın", true)
             return
         }
 
         if (!Regex("^(0[1-9]|1[0-2])/20\\d{2}$").matches(skt)) {
-            tvSonuc.text = "SKT şu biçimde olmalı: 07/2028"
+            sonucYaz("SKT şu biçimde olmalı: 07/2028", true)
             return
         }
 
@@ -245,11 +265,11 @@ class MainActivity : BaseActivity() {
             "Bu ilaç (aynı parti) zaten telefonda kayıtlı"
 
         if (adTabloda) {
-            tvSonuc.text = telefonMesaji
+            sonucYaz(telefonMesaji)
             return
         }
 
-        tvSonuc.text = telefonMesaji + "\nİlaç adı sunucuya gönderiliyor..."
+        sonucYaz(telefonMesaji + "\nİlaç adı sunucuya gönderiliyor...")
         val adres = etSunucu.text.toString().trim().trimEnd('/') + "/ilac-adi"
         Thread {
             val cevap = try {
@@ -269,7 +289,8 @@ class MainActivity : BaseActivity() {
             } catch (e: Exception) {
                 "Sunucuya gönderilemedi: ${e.message}"
             }
-            runOnUiThread { tvSonuc.text = telefonMesaji + "\n" + cevap }
+            val sorunlu = cevap.startsWith("Hata") || cevap.startsWith("Sunucuya")
+            runOnUiThread { sonucYaz(telefonMesaji + "\n" + cevap, sorunlu) }
         }.start()
     }
 }
