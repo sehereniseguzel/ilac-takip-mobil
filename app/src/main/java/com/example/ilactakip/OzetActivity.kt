@@ -53,12 +53,6 @@ class OzetActivity : BaseActivity() {
         tvYesil = findViewById(R.id.tvYesil)
         tvYakin = findViewById(R.id.tvYakin)
 
-        findViewById<Button>(R.id.btnListe).setOnClickListener {
-            startActivity(Intent(this, ListeActivity::class.java))
-        }
-        findViewById<Button>(R.id.btnEkle).setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
-        }
         val istek = PeriodicWorkRequestBuilder<SktIsi>(1, TimeUnit.DAYS).build()
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             "skt_kontrol", ExistingPeriodicWorkPolicy.KEEP, istek
