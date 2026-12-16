@@ -9,12 +9,14 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 open class BaseActivity : AppCompatActivity() {
 
     private var aktifSekme = 0
+    private var sekmeAyarlaniyor = false
 
     protected fun altCubukKur(aktifId: Int) {
         aktifSekme = aktifId
         val bar = findViewById<BottomNavigationView>(R.id.altCubuk) ?: return
         bar.selectedItemId = aktifId
         bar.setOnItemSelectedListener { item ->
+            if (sekmeAyarlaniyor) return@setOnItemSelectedListener true
             val hedef = when (item.itemId) {
                 R.id.nav_ana -> OzetActivity::class.java
                 R.id.nav_liste -> ListeActivity::class.java
@@ -33,7 +35,12 @@ open class BaseActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (aktifSekme != 0) {
-            findViewById<BottomNavigationView>(R.id.altCubuk)?.selectedItemId = aktifSekme
+            val bar = findViewById<BottomNavigationView>(R.id.altCubuk)
+            if (bar != null) {
+                sekmeAyarlaniyor = true
+                bar.selectedItemId = aktifSekme
+                sekmeAyarlaniyor = false
+            }
         }
     }
 
