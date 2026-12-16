@@ -1,12 +1,15 @@
 package com.example.ilactakip
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
@@ -14,8 +17,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -67,6 +72,42 @@ class MainActivity : BaseActivity() {
             if (basarili) cekilenUri?.let { gonder(it) }
         }
 
+    // Kamera izni: önce izin sorulur, verilirse bekleyen iş yapılır
+    private var izinSonrasi: (() -> Unit)? = null
+
+    private val izinIste =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
+            if (verildi) izinSonrasi?.invoke()
+            else Toast.makeText(this, "Kamera izni verilmedi", Toast.LENGTH_LONG).show()
+            izinSonrasi = null
+        }
+
+    private val taramaSonuc =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { sonuc ->
+            if (sonuc.resultCode == RESULT_OK) {
+                sonuc.data?.getStringExtra("karekod")?.let { karekoduIsle(it) }
+            }
+        }
+
+    private fun kameraIzniylle(islem: () -> Unit) {
+        val izinVar = ContextCompat.checkSelfPermission(
+            this, Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+        if (izinVar) {
+            islem()
+        } else {
+            izinSonrasi = islem
+            izinIste.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun fotoCekBaslat() {
+        val dosya = File.createTempFile("karekod", ".jpg", cacheDir)
+        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", dosya)
+        cekilenUri = uri
+        fotoCek.launch(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -93,10 +134,12 @@ class MainActivity : BaseActivity() {
             fotoSec.launch("image/*")
         }
         findViewById<Button>(R.id.btnCek).setOnClickListener {
-            val dosya = File.createTempFile("karekod", ".jpg", cacheDir)
-            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", dosya)
-            cekilenUri = uri
-            fotoCek.launch(uri)
+            kameraIzniylle { fotoCekBaslat() }
+        }
+        findViewById<Button>(R.id.btnCanli).setOnClickListener {
+            kameraIzniylle {
+                taramaSonuc.launch(Intent(this, TaramaActivity::class.java))
+            }
         }
         findViewById<Button>(R.id.btnKaydet).setOnClickListener { kaydet() }
         btnTekrar = findViewById(R.id.btnTekrar)
@@ -110,10 +153,7 @@ class MainActivity : BaseActivity() {
         }
         btnYazi.setOnClickListener {
             yaziModu = true
-            val dosya = File.createTempFile("karekod", ".jpg", cacheDir)
-            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", dosya)
-            cekilenUri = uri
-            fotoCek.launch(uri)
+            kameraIzniylle { fotoCekBaslat() }
         }
     }
 
@@ -142,6 +182,103 @@ class MainActivity : BaseActivity() {
             tvSonuc.setTextColor(getColor(R.color.ilac_yazi))
         }
     }
+
+    // ---- Canlı kameradan gelen karekod ----
+
+    private fun gs1Coz(ham: String): Map<String, String>? {
+        val metin = ham.removePrefix("]d2").trimStart('\u001d')
+        if (metin.contains("(01)")) {
+            return Regex("\\((\\d{2})\\)([^(]*)").findAll(metin)
+                .associate { it.groupValues[1] to it.groupValues[2] }
+        }
+        val gs = '\u001d'
+        val sonuc = mutableMapOf<String, String>()
+        var i = 0
+        while (i + 2 <= metin.length) {
+            val ai = metin.substring(i, i + 2)
+            i += 2
+            when (ai) {
+                "01" -> {
+                    if (i + 14 > metin.length) return null
+                    sonuc[ai] = metin.substring(i, i + 14)
+                    i += 14
+                }
+                "17" -> {
+                    if (i + 6 > metin.length) return null
+                    sonuc[ai] = metin.substring(i, i + 6)
+                    i += 6
+                }
+                "10", "21" -> {
+                    val son = metin.indexOf(gs, i)
+                    val bitis = when {
+                        son >= 0 -> son
+                        ai == "21" && i + 13 <= metin.length -> i + 13
+                        else -> metin.length
+                    }
+                    sonuc[ai] = metin.substring(i, bitis)
+                    i = if (son >= 0) son + 1 else bitis
+                }
+                else -> return if (sonuc.containsKey("01")) sonuc else null
+            }
+        }
+        return if (sonuc.containsKey("01")) sonuc else null
+    }
+
+    private fun sktBicimle(a: String): String? {
+        if (a.length != 6 || !a.all { it.isDigit() }) return null
+        val ay = a.substring(2, 4).toInt()
+        if (ay !in 1..12) return null
+        return String.format("%02d/20%s", ay, a.substring(0, 2))
+    }
+
+    private fun karekoduIsle(ham: String) {
+        Log.d("Tarama", "ham: " + ham.replace('\u001d', '|'))
+        val alan = gs1Coz(ham)
+        val gtin = alan?.get("01")
+        val skt = alan?.get("17")?.let { sktBicimle(it) }
+        if (alan == null || gtin == null || skt == null) {
+            sonGtin = null
+            sonucYaz("Karekod okundu ama içeriği anlaşılamadı, tekrar deneyin", true)
+            return
+        }
+        sonGtin = gtin
+        etSkt.setText(skt)
+        etParti.setText(alan["10"] ?: "")
+        etAd.setText("")
+        adTabloda = false
+        basarisiz = 0
+        yedekDugmeleriniGuncelle()
+        btnAyarAc.visibility = View.GONE
+        sonucYaz("Karekod okundu, ilaç adı aranıyor...")
+
+        val adres = etSunucu.text.toString().trim().trimEnd('/') + "/ilac-adi/" + gtin
+        Thread {
+            var sunucuSorunu = false
+            val ad = try {
+                val istek = Request.Builder().url(adres).build()
+                val govde = istemci.newCall(istek).execute().use { it.body?.string() ?: "" }
+                val j = JSONObject(govde)
+                if (j.optString("durum") == "bulundu") j.optString("ad") else ""
+            } catch (e: Exception) {
+                sunucuSorunu = true
+                ""
+            }
+            runOnUiThread {
+                if (ad.isNotEmpty()) {
+                    etAd.setText(ad)
+                    adTabloda = true
+                    sonucYaz("Karekod okundu, bilgileri kontrol edin")
+                } else if (sunucuSorunu) {
+                    btnAyarAc.visibility = View.VISIBLE
+                    sonucYaz("Sunucuya ulaşılamadı, ilaç adını yazın", true)
+                } else {
+                    sonucYaz("İlaç tabloda yok, adını yazın", true)
+                }
+            }
+        }.start()
+    }
+
+    // ---- Fotoğraf yöntemi ----
 
     private fun gonder(uri: Uri) {
         sonucYaz("Gönderiliyor...")

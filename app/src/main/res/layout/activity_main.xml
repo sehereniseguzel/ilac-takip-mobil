@@ -126,6 +126,26 @@
                                 app:iconTint="@color/ilac_ana"
                                 app:strokeColor="@color/ilac_ana" />
                         </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCanli"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="10dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Canlı tara"
+                            android:textColor="@color/ilac_ana"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/ilac_ana_acik"
+                            app:cornerRadius="14dp"
+                            app:icon="@drawable/ic_kamera"
+                            app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconSize="20dp"
+                            app:iconTint="@color/ilac_ana" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
