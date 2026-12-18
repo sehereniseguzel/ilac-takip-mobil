@@ -9,6 +9,10 @@
         <item name="colorSecondaryContainer">@color/ilac_ana_acik</item>
         <item name="colorOnSecondaryContainer">@color/ilac_ana</item>
         <item name="colorOnSurfaceVariant">@color/ilac_yazi_soluk</item>
+
+        <!-- Açılış ekranı: yeşil zemin, ortada kalkan simgesi (Android 12 ve üstü) -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/ilac_ust_koyu</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/ic_launcher_foreground</item>
     </style>
 
     <style name="Theme.IlacTakip" parent="Base.Theme.IlacTakip" />
